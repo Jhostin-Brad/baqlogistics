@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BaqLogistics
 
-## Getting Started
+Plataforma web para la gestión logística, monitoreo de flotas y alertas de arroyos en Barranquilla, desarrollada con **Next.js** y **TypeScript**.
 
-First, run the development server:
+## Tecnologías utilizadas
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+* **Frontend:** Next.js, React, TypeScript
+* **Infraestructura Cloud (AWS):** Amazon S3, EC2, Application Load Balancer (ALB) y Auto Scaling Group (ASG)
+* **CI/CD:** GitHub Actions
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Ejecución en entorno local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Clona el repositorio:
+   ```bash
+   git clone [https://github.com/Jhostin-Brad/baqlogistics.git](https://github.com/Jhostin-Brad/baqlogistics.git)
+   cd baqlogistics
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Arquitectura e Integración Continua (CI/CD)
+El proyecto cuenta con un pipeline automatizado en .github/workflows/deploy.yml que se ejecuta ante cada push sobre la rama main:
 
-## Learn More
+Construcción: Instala dependencias mediante npm ci y genera el compilado de producción con npm run build.
 
-To learn more about Next.js, take a look at the following resources:
+Autenticación segura: Se conecta a AWS mediante credenciales temporales almacenadas en Repository Secrets (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY y AWS_SESSION_TOKEN).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Despliegue de activos en S3: Sincroniza automáticamente los recursos estáticos (public/ y .next/static/) hacia el bucket configurado en Amazon S3 (S3_BUCKET_NAME).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Nota técnica sobre el entorno AWS Academy: La arquitectura en la nube incluye el diseño de Balanceador de Carga (ALB), Target Group, Launch Template y Auto Scaling Group (ASG). Debido a las políticas de control de servicios (Service Control Policies) del laboratorio académico que restringen operaciones como autoscaling:StartInstanceRefresh, el flujo continuo prioriza la entrega verificable de artefactos hacia Amazon S3.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Autor
+Jhostin Ortiz — Estudiante de Ingeniería de Sistemas   
