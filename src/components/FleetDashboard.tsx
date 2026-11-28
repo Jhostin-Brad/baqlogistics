@@ -15,7 +15,6 @@ interface BaseVehicle {
   zone: string;
   normalRoute: string;
   normalEta: string;
-  completed?: boolean;
 }
 
 const BASE_FLEET: BaseVehicle[] = [
@@ -88,6 +87,10 @@ export default function FleetDashboard({
   onLogout,
 }: FleetDashboardProps) {
   const [arroyos, setArroyos] = useState<ArroyoZone[]>(INITIAL_ARROYOS);
+  const [statusFilter, setStatusFilter] = useState<
+    "Todos" | "En Ruta" | "Desviado por Arroyo"
+  >("Todos");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const toggleArroyo = (id: string) => {
     setArroyos((prev) =>
@@ -115,6 +118,18 @@ export default function FleetDashboard({
       status: "En Ruta" as const,
       eta: vehicle.normalEta,
     };
+  });
+
+  const filteredFleet = computedFleet.filter((v) => {
+    const matchesStatus =
+      statusFilter === "Todos" || v.status === statusFilter;
+    const query = searchTerm.toLowerCase().trim();
+    const matchesSearch =
+      !query ||
+      v.driver.toLowerCase().includes(query) ||
+      v.plate.toLowerCase().includes(query) ||
+      v.zone.toLowerCase().includes(query);
+    return matchesStatus && matchesSearch;
   });
 
   const reroutedCount = computedFleet.filter(
@@ -173,12 +188,40 @@ export default function FleetDashboard({
         <ArroyoAlertPanel arroyos={arroyos} onToggleArroyo={toggleArroyo} />
 
         <section className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-            <h2 className="font-bold text-base text-white">
-              Monitoreo de Flota en Tiempo Real
-            </h2>
-            <span className="text-xs text-slate-400">Actualización GPS activa</span>
+          <div className="px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="font-bold text-base text-white">
+                Monitoreo de Flota en Tiempo Real
+              </h2>
+              <span className="text-xs text-slate-400">
+                Mostrando {filteredFleet.length} de {computedFleet.length} unidades
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Buscar placa, conductor o zona..."
+                className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400"
+              />
+              <select
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(
+                    e.target.value as "Todos" | "En Ruta" | "Desviado por Arroyo"
+                  )
+                }
+                className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-400"
+              >
+                <option value="Todos">Todos los estados</option>
+                <option value="En Ruta">En Ruta</option>
+                <option value="Desviado por Arroyo">Desviado por Arroyo</option>
+              </select>
+            </div>
           </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
@@ -192,7 +235,7 @@ export default function FleetDashboard({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
-                {computedFleet.map((v) => (
+                {filteredFleet.map((v) => (
                   <tr key={v.id} className="hover:bg-slate-800/40">
                     <td className="px-6 py-4 font-mono text-xs text-emerald-400">
                       {v.id} ({v.plate})
