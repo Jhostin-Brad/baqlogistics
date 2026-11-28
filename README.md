@@ -1,37 +1,53 @@
 # BaqLogistics
 
-Plataforma web para la gestión logística, monitoreo de flotas y alertas de arroyos en Barranquilla, desarrollada con **Next.js** y **TypeScript**.
+Plataforma web SaaS diseñada para la gestión logística, el monitoreo operativo de flotas de transporte y la emisión de alertas tempranas frente a arroyos urbanos en Barranquilla, Colombia.
 
 ## Tecnologías utilizadas
 
 * **Frontend:** Next.js, React, TypeScript
-* **Infraestructura Cloud (AWS):** Amazon S3, EC2, Application Load Balancer (ALB) y Auto Scaling Group (ASG)
-* **CI/CD:** GitHub Actions
+* **Infraestructura Cloud (AWS Academy):** Amazon S3, EC2, VPC, Application Load Balancer (ALB), Target Group y Auto Scaling Group (ASG)
+* **CI/CD y Control de Versiones:** Git, GitHub y GitHub Actions
 
-## Ejecución en entorno local
+## Instrucciones de instalación, ejecución, compilación y despliegue
 
-1. Clona el repositorio y entra a la carpeta:
+### 1. Instalación en entorno local
+Clona el repositorio e instala las dependencias definidas en `package-lock.json`:
 
-       git clone https://github.com/Jhostin-Brad/baqlogistics.git
-       cd baqlogistics
+    git clone https://github.com/Jhostin-Brad/baqlogistics.git
+    cd baqlogistics
+    npm install
 
-2. Instala las dependencias y ejecuta el proyecto:
+### 2. Ejecución en modo desarrollo
+Inicia el servidor local de Next.js:
 
-       npm install
-       npm run dev
+    npm run dev
 
-3. Abre `http://localhost:3000` en tu navegador.
+Abre `http://localhost:3000` en tu navegador para visualizar la aplicación.
 
-## Arquitectura e Integración Continua (CI/CD)
+### 3. Compilación de producción
+Genera los artefactos optimizados de producción en el directorio `.next/`:
 
-El proyecto cuenta con un pipeline automatizado en `.github/workflows/deploy.yml` que se ejecuta ante cada `push` sobre la rama `main`:
+    npm run build
 
-1. **Construcción:** Instala dependencias mediante `npm ci` y genera el compilado de producción con `npm run build`.
-2. **Autenticación segura:** Se conecta a AWS mediante credenciales temporales almacenadas en *Repository Secrets* (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_SESSION_TOKEN`).
-3. **Despliegue de activos en S3:** Sincroniza automáticamente los recursos estáticos (`public/` y `.next/static/`) hacia el bucket configurado en Amazon S3 (`S3_BUCKET_NAME`).
+### 4. Despliegue continuo (CI/CD)
+El proyecto cuenta con un flujo automatizado en `.github/workflows/deploy.yml` que se ejecuta ante cada integración en la rama principal:
 
-> **Nota técnica sobre el entorno AWS Academy:** La arquitectura en la nube incluye el diseño de Balanceador de Carga (ALB), Target Group, Launch Template y Auto Scaling Group (ASG). Debido a las políticas de control de servicios (*Service Control Policies*) del laboratorio académico que restringen operaciones como `autoscaling:StartInstanceRefresh`, el flujo continuo prioriza la entrega verificable de artefactos hacia Amazon S3.
+1. Instala dependencias de forma determinista mediante `npm ci`.
+2. Compila la aplicación con `npm run build`.
+3. Se autentica de forma segura en AWS mediante *Repository Secrets* (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` y `AWS_SESSION_TOKEN`).
+4. Sincroniza los activos estáticos compilados (`public/` y `.next/static/`) hacia el bucket de Amazon S3 (`S3_BUCKET_NAME`).
 
-## Autor
+> **Nota técnica sobre AWS Academy:** La arquitectura en la nube contempla VPC multi-zona (`us-east-1a` y `us-east-1b`), Application Load Balancer (`baqlogistics-alb`), Target Group (`baqlogistics-tg`) y Launch Template (`baqlogistics-lt`). Debido a las políticas organizacionales (*Service Control Policies*) del laboratorio estudiantil que restringen `autoscaling:StartInstanceRefresh`, el flujo continuo prioriza la sincronización verificable de compilados hacia Amazon S3.
 
-* **Jhostin Ortiz** — Estudiante de Ingeniería de Sistemas.
+## Recursos de apoyo y enlaces de interés
+
+* **Repositorio oficial en GitHub:** https://github.com/Jhostin-Brad/baqlogistics
+* **Documentación oficial de Next.js:** https://nextjs.org/docs
+* **Documentación de TypeScript:** https://www.typescriptlang.org/docs/
+* **Documentación de GitHub Actions:** https://docs.github.com/en/actions
+* **Guía de usuario de Amazon S3 (AWS):** https://docs.aws.amazon.com/s3/
+* **Guía de Amazon EC2 y Balanceadores de Carga (AWS):** https://docs.aws.amazon.com/ec2/
+
+## Autores
+
+* **Jhostin Ortiz** — Estudiante de Ingeniería de Sistemas, Universidad de la Costa (CUC).
