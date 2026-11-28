@@ -17,8 +17,9 @@ export default function AccessControl({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !accessCode.trim()) {
-      setError("Por favor ingresa tu correo corporativo y el código de acceso.");
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      setError("Ingresa un correo corporativo válido.");
       return;
     }
     if (accessCode.trim().toUpperCase() !== "BAQ-2026") {
@@ -26,7 +27,7 @@ export default function AccessControl({
       return;
     }
     setError("");
-    onAuthenticated(email.trim());
+    onAuthenticated(cleanEmail);
   };
 
   return (
@@ -52,7 +53,10 @@ export default function AccessControl({
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError("");
+              }}
               placeholder="usuario@empresa.com"
               className="w-full px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400"
             />
@@ -65,12 +69,16 @@ export default function AccessControl({
             <input
               type="password"
               value={accessCode}
-              onChange={(e) => setAccessCode(e.target.value)}
+              onChange={(e) => {
+                setAccessCode(e.target.value);
+                if (error) setError("");
+              }}
               placeholder="Ingrese su código de acceso"
               className="w-full px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400"
             />
             <p className="text-[11px] text-slate-500 mt-1">
-              Código demo para evaluación: <span className="font-mono text-emerald-400">BAQ-2026</span>
+              Código demo para evaluación:{" "}
+              <span className="font-mono text-emerald-400">BAQ-2026</span>
             </p>
           </div>
 
