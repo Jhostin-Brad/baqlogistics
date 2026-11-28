@@ -43,9 +43,3 @@ jobs:
         run: |
           aws s3 sync public/ s3://${{ secrets.S3_BUCKET_NAME }}/public/ --delete
           aws s3 sync .next/static/ s3://${{ secrets.S3_BUCKET_NAME }}/_next/static/ --delete
-
-      - name: Trigger Auto Scaling Instance Refresh
-        run: |
-          aws autoscaling start-instance-refresh \
-            --auto-scaling-group-name ${{ env.ASG_NAME }} \
-            --preferences '{"MinHealthyPercentage": 50, "InstanceWarmup": 120}'
